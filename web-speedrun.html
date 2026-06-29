@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网页速通 · 1 小时看懂网页原理（边做边学版）</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1d2129; --line:#2a2f3a;
+    --txt:#e6e9ef; --muted:#9aa3b2; --accent:#6ea8fe; --accent2:#7ee787;
+    --html:#e44d26; --css:#2965f1; --js:#f7df1e; --warn:#ffb454;
+    --radius:12px; --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 120px}
+  header.hero{padding:36px 28px;border-radius:var(--radius);
+    background:radial-gradient(1200px 400px at 10% -20%,rgba(110,168,254,.18),transparent),
+               radial-gradient(800px 300px at 90% 0%,rgba(126,231,135,.12),transparent),var(--panel);
+    border:1px solid var(--line)}
+  header.hero h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
+  header.hero p{margin:6px 0;color:var(--muted)}
+  .pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-right:6px}
+  .profile{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .profile .pill{color:var(--txt)}
+
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:26px 0 8px}
+  .tl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;font-size:12px}
+  .tl b{display:block;font-size:14px;color:var(--txt)}
+  .tl span{color:var(--muted)}
+
+  section{margin-top:40px;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .chip{font-family:var(--mono);font-weight:700;font-size:13px;padding:4px 9px;border-radius:7px;color:#0b0d11}
+  .chip.html{background:var(--html);color:#fff}
+  .chip.css{background:var(--css);color:#fff}
+  .chip.js{background:var(--js)}
+  .chip.x{background:var(--accent2)}
+  h2{font-size:22px;margin:4px 0}
+  h3{font-size:17px;margin:22px 0 6px}
+  .time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  p.lead{color:var(--muted);margin-top:2px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:14px}
+  .analogy{border-left:3px solid var(--accent);background:var(--panel2);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;color:#cfd6e2;font-size:14.5px}
+  .analogy b{color:var(--accent2)}
+  code.inl{font-family:var(--mono);background:#11151c;border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:13px;color:#ffd9a8}
+  ul,ol{padding-left:20px} li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--txt)}
+  td code{font-family:var(--mono);color:#ffd9a8}
+
+  .lab{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .lab-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:13px}
+  .lab-bar .dot{width:11px;height:11px;border-radius:50%;background:#3a3f4b}
+  .lab-bar .title{color:var(--muted);margin-left:6px;font-family:var(--mono)}
+  .lab-bar .hint{margin-left:auto;color:var(--accent2);font-size:12px}
+  .lab-grid{display:grid;grid-template-columns:1fr 1fr;min-height:210px}
+  @media(max-width:680px){.lab-grid{grid-template-columns:1fr}}
+  .lab-grid textarea{border:0;outline:0;resize:vertical;min-height:210px;padding:14px;
+    background:#0c0f14;color:#e6e9ef;font-family:var(--mono);font-size:13px;line-height:1.55;border-right:1px solid var(--line)}
+  .lab-grid iframe{border:0;width:100%;min-height:210px;background:#fff}
+  .reset{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-size:12px;padding:3px 8px;border-radius:6px}
+  .reset:hover{color:var(--txt);border-color:var(--accent)}
+
+  .try{font-size:13.5px;color:var(--warn);margin:8px 0 0}
+  .try::before{content:"🛠 动手：";font-weight:700}
+
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.88);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:10px 0}
+  nav.toc .inner{max-width:920px;margin:0 auto;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+  nav.toc a{color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:7px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--txt);border-color:var(--line)}
+
+  .road{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:680px){.road{grid-template-columns:1fr}}
+  .road .card{margin-top:0}
+  footer{margin-top:50px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line);padding-top:20px}
+  .check{list-style:none;padding-left:0}
+  .check li{padding-left:26px;position:relative}
+  .check li::before{content:"☐";position:absolute;left:0;color:var(--accent)}
+</style>
+</head>
+<body>
+<nav class="toc"><div class="inner">
+  <a href="#start">0 · 心智模型</a>
+  <a href="#html">1 · HTML</a>
+  <a href="#css">2 · CSS</a>
+  <a href="#js">3 · JS</a>
+  <a href="#project">4 · 实战</a>
+  <a href="#road">5 · 路线图</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>网页速通 · 1 小时看懂原理</h1>
+    <p>给「有编程基础、想看懂网页是怎么运作的、喜欢边做边学」的你定制。</p>
+    <p>每个示例左边是代码、右边是实时结果。<b>改左边，右边立刻变</b> —— 这就是你今天的实验台。</p>
+    <div class="profile">
+      <span class="pill">✓ 有编程基础</span>
+      <span class="pill">✓ 目标：看懂网页原理</span>
+      <span class="pill">✓ 边做边学</span>
+      <span class="pill">⏱ 约 60 分钟</span>
+    </div>
+  </header>
+
+  <div class="timeline">
+    <div class="tl"><b>5'</b><span>心智模型</span></div>
+    <div class="tl"><b>15'</b><span>HTML 结构</span></div>
+    <div class="tl"><b>15'</b><span>CSS 样式</span></div>
+    <div class="tl"><b>15'</b><span>JS 行为</span></div>
+    <div class="tl"><b>10'</b><span>实战+路线</span></div>
+  </div>
+
+  <!-- 0 心智模型 -->
+  <section id="start">
+    <div class="sec-head">
+      <span class="chip x">00</span>
+      <h2>先建立心智模型</h2>
+      <span class="time">~5 min</span>
+    </div>
+    <p class="lead">你已经会写程序，所以跳过「什么是变量」。直接讲清楚网页的运行模型。</p>
+
+    <div class="card">
+      <p>一个网页本质上就是浏览器加载的三种文本文件，各司其职：</p>
+      <table>
+        <tr><th>语言</th><th>负责</th><th>类比你熟悉的概念</th></tr>
+        <tr><td><b style="color:#ff8a65">HTML</b></td><td>结构 / 内容（有什么）</td><td>数据结构、DOM 这棵树本身</td></tr>
+        <tr><td><b style="color:#7aa2ff">CSS</b></td><td>样式 / 外观（长什么样）</td><td>一套「声明式」的样式配置</td></tr>
+        <tr><td><b style="color:#e9d36a">JavaScript</b></td><td>行为 / 逻辑（会动、会响应）</td><td>真正的编程语言，跑在浏览器里</td></tr>
+      </table>
+
+      <div class="analogy">
+        <b>类比：</b>把网页想成一个人 —— HTML 是<b>骨架</b>（有头有手），CSS 是<b>皮肤和衣服</b>（好不好看），JavaScript 是<b>肌肉和神经</b>（会不会动、能不能响应你的点击）。
+      </div>
+
+      <h3>运行模型（关键）</h3>
+      <ul>
+        <li>浏览器拿到 HTML 文本 → 解析成一棵<b>树</b>，叫 <code class="inl">DOM</code>（Document Object Model）。页面上每个元素都是树上一个节点。</li>
+        <li>CSS 规则被「套用」到这棵树上，决定每个节点的外观。</li>
+        <li>JavaScript 通过 <code class="inl">document</code> 这个入口<b>读写这棵树</b> —— 增删节点、改内容、监听事件。所有「交互」本质都是 JS 在改 DOM。</li>
+      </ul>
+      <p class="lead" style="margin-top:10px">记住这一句你就抓住了原理：<b style="color:var(--accent2)">HTML 建树，CSS 美化树，JS 操作树。</b></p>
+    </div>
+  </section>
+
+  <!-- 1 HTML -->
+  <section id="html">
+    <div class="sec-head">
+      <span class="chip html">01</span>
+      <h2>HTML：搭骨架</h2>
+      <span class="time">~15 min</span>
+    </div>
+    <p class="lead">HTML 用「标签」描述内容。标签可嵌套，嵌套关系就是树的父子关系。</p>
+
+    <div class="card">
+      <h3>语法只有一个模式</h3>
+      <p><code class="inl">&lt;标签 属性="值"&gt;内容&lt;/标签&gt;</code> —— 开标签、内容、闭标签。少数标签没内容（如 <code class="inl">&lt;img&gt;</code>、<code class="inl">&lt;br&gt;</code>）。</p>
+      <table>
+        <tr><th>标签</th><th>用途</th></tr>
+        <tr><td><code>&lt;h1&gt;–&lt;h6&gt;</code></td><td>标题，从大到小</td></tr>
+        <tr><td><code>&lt;p&gt;</code></td><td>段落</td></tr>
+        <tr><td><code>&lt;a href="..."&gt;</code></td><td>链接，<code>href</code> 是目标地址</td></tr>
+        <tr><td><code>&lt;img src="..." alt="..."&gt;</code></td><td>图片，<code>src</code> 是图片地址</td></tr>
+        <tr><td><code>&lt;ul&gt; / &lt;li&gt;</code></td><td>无序列表 / 列表项</td></tr>
+        <tr><td><code>&lt;div&gt; / &lt;span&gt;</code></td><td>通用容器（块级 / 行内），无语义，用来分组定位</td></tr>
+        <tr><td><code>&lt;button&gt; / &lt;input&gt;</code></td><td>按钮 / 输入框（交互控件）</td></tr>
+      </table>
+      <div class="analogy"><b>两个全局属性后面反复用到：</b> <code class="inl">id="唯一名字"</code>（页面里唯一，给 JS 精确定位）和 <code class="inl">class="分类名"</code>（可重复，给 CSS 批量选中）。</div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-bar"><span class="dot"></span><span class="title">html · 实验台</span>
+        <span class="hint">← 改这里</span>
+        <button class="reset" data-reset>重置</button></div>
+      <div class="lab-grid">
+        <textarea spellcheck="false" data-demo>&lt;h1&gt;你好，我是标题&lt;/h1&gt;
+&lt;p&gt;这是一个段落。把下面这句改成你的名字 👇&lt;/p&gt;
+&lt;p&gt;作者：&lt;b&gt;某某某&lt;/b&gt;&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;列表第一项&lt;/li&gt;
+  &lt;li&gt;列表第二项&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;a href="https://developer.mozilla.org/zh-CN/"&gt;点我打开 MDN 文档&lt;/a&gt;</textarea>
+        <iframe data-preview></iframe>
+      </div>
+    </div>
+    <p class="try">把 <code class="inl">&lt;h1&gt;</code> 改成 <code class="inl">&lt;h3&gt;</code> 看字号变化；在 <code class="inl">&lt;ul&gt;</code> 里再加一个 <code class="inl">&lt;li&gt;</code>。</p>
+  </section>
+
+  <!-- 2 CSS -->
+  <section id="css">
+    <div class="sec-head">
+      <span class="chip css">02</span>
+      <h2>CSS：上样式</h2>
+      <span class="time">~15 min</span>
+    </div>
+    <p class="lead">CSS 是声明式的：你写「谁 → 长什么样」，浏览器负责实现。</p>
+
+    <div class="card">
+      <h3>三件事就够入门</h3>
+      <p><b>1) 选择器</b> —— 选中要美化的元素：</p>
+      <ul>
+        <li><code class="inl">p</code> 选所有 <code class="inl">&lt;p&gt;</code>（按标签）</li>
+        <li><code class="inl">.box</code> 选所有 <code class="inl">class="box"</code>（按类，最常用）</li>
+        <li><code class="inl">#title</code> 选 <code class="inl">id="title"</code>（按 id，唯一）</li>
+      </ul>
+      <p><b>2) 盒模型</b> —— 每个元素都是一个盒子：内容 → <code class="inl">padding</code>(内边距) → <code class="inl">border</code>(边框) → <code class="inl">margin</code>(外边距)。理解它就理解了 90% 的「为什么有/没间距」。</p>
+      <p><b>3) 布局</b> —— 一行排列用 <code class="inl">display:flex</code>，是现代布局的主力。</p>
+      <div class="analogy"><b>声明式 vs 命令式：</b>写 CSS 不是「一步步画」，而是「描述结果」。这点和 SQL、正则、React 的思路一致 —— 说清要什么，引擎去算怎么做。</div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-bar"><span class="dot"></span><span class="title">html + css · 实验台</span>
+        <span class="hint">← 改这里</span>
+        <button class="reset" data-reset>重置</button></div>
+      <div class="lab-grid">
+        <textarea spellcheck="false" data-demo>&lt;style&gt;
+  .card {
+    background: #6ea8fe;
+    color: white;
+    padding: 16px;          /* 内边距 */
+    margin: 10px;           /* 外边距：盒子之间的距离 */
+    border-radius: 12px;    /* 圆角 */
+    font-family: sans-serif;
+  }
+  .row {
+    display: flex;          /* 子元素横向排列 */
+    gap: 10px;              /* 子元素间隔 */
+  }
+&lt;/style&gt;
+
+&lt;div class="row"&gt;
+  &lt;div class="card"&gt;盒子 A&lt;/div&gt;
+  &lt;div class="card"&gt;盒子 B&lt;/div&gt;
+&lt;/div&gt;</textarea>
+        <iframe data-preview></iframe>
+      </div>
+    </div>
+    <p class="try">把 <code class="inl">background</code> 改成 <code class="inl">#7ee787</code>；把 <code class="inl">display:flex</code> 那行删掉，看两个盒子从「横排」变「竖排」 —— 这就是 flex 的作用。</p>
+  </section>
+
+  <!-- 3 JS -->
+  <section id="js">
+    <div class="sec-head">
+      <span class="chip js">03</span>
+      <h2>JavaScript：让它动起来</h2>
+      <span class="time">~15 min</span>
+    </div>
+    <p class="lead">有编程基础的你，语法一看就懂。重点是它和网页交互的<b>那条主线</b>。</p>
+
+    <div class="card">
+      <h3>交互永远是这三步</h3>
+      <ol>
+        <li><b>选中</b>元素：<code class="inl">document.querySelector('#btn')</code>（参数就是 CSS 选择器）</li>
+        <li><b>监听</b>事件：<code class="inl">el.addEventListener('click', 回调)</code></li>
+        <li>在回调里<b>改 DOM</b>：改 <code class="inl">.textContent</code>（文字）、<code class="inl">.style.xxx</code>（样式）、或增删节点</li>
+      </ol>
+      <div class="analogy"><b>本质：</b>JS 不直接「画」页面，它只是<b>改那棵 DOM 树</b>，浏览器看到树变了就自动重绘。你写的所有按钮、表单、动画，底层都是一个循环：<b>事件 → 改数据/DOM → 浏览器重绘</b>。</div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-bar"><span class="dot"></span><span class="title">html + css + js · 实验台</span>
+        <span class="hint">← 改这里</span>
+        <button class="reset" data-reset>重置</button></div>
+      <div class="lab-grid">
+        <textarea spellcheck="false" data-demo>&lt;style&gt;
+  body{font-family:sans-serif;text-align:center;padding:20px}
+  #count{font-size:40px;color:#2965f1;margin:10px}
+  button{font-size:16px;padding:8px 18px;border:0;border-radius:8px;
+         background:#6ea8fe;color:#fff;cursor:pointer}
+&lt;/style&gt;
+
+&lt;div id="count"&gt;0&lt;/div&gt;
+&lt;button id="btn"&gt;点我 +1&lt;/button&gt;
+
+&lt;script&gt;
+  let n = 0;                                      // 普通变量
+  const box = document.querySelector('#count');  // ① 选中
+  const btn = document.querySelector('#btn');
+
+  btn.addEventListener('click', () =&gt; {          // ② 监听点击
+    n = n + 1;
+    box.textContent = n;                          // ③ 改 DOM，页面立刻更新
+  });
+&lt;/script&gt;</textarea>
+        <iframe data-preview></iframe>
+      </div>
+    </div>
+    <p class="try">把 <code class="inl">n + 1</code> 改成 <code class="inl">n + 2</code>；再加一行 <code class="inl">box.style.color = 'red'</code> 看点击后变红。</p>
+  </section>
+
+  <!-- 4 实战 -->
+  <section id="project">
+    <div class="sec-head">
+      <span class="chip x">04</span>
+      <h2>综合实战：一个迷你待办</h2>
+      <span class="time">~7 min</span>
+    </div>
+    <p class="lead">三件套合体。输入框 + 按钮 + 列表，输入文字点添加，就出现一条。看懂它，你就看懂了绝大多数网页交互。</p>
+
+    <div class="lab">
+      <div class="lab-bar"><span class="dot"></span><span class="title">todo · 完整示例</span>
+        <span class="hint">← 改这里</span>
+        <button class="reset" data-reset>重置</button></div>
+      <div class="lab-grid">
+        <textarea spellcheck="false" data-demo>&lt;style&gt;
+  body{font-family:sans-serif;padding:16px}
+  .row{display:flex;gap:8px}
+  input{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px}
+  button{padding:8px 14px;border:0;border-radius:6px;background:#6ea8fe;color:#fff;cursor:pointer}
+  li{margin-top:8px;cursor:pointer}
+  li.done{text-decoration:line-through;color:#aaa}
+&lt;/style&gt;
+
+&lt;h3&gt;我的待办&lt;/h3&gt;
+&lt;div class="row"&gt;
+  &lt;input id="text" placeholder="输入一件事..."&gt;
+  &lt;button id="add"&gt;添加&lt;/button&gt;
+&lt;/div&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+
+&lt;script&gt;
+  const input = document.querySelector('#text');
+  const list  = document.querySelector('#list');
+
+  document.querySelector('#add').addEventListener('click', () =&gt; {
+    if (!input.value) return;
+    const li = document.createElement('li');   // 新建节点
+    li.textContent = input.value;
+    li.addEventListener('click', () =&gt; {       // 点一下划掉
+      li.classList.toggle('done');
+    });
+    list.appendChild(li);                       // 挂到树上
+    input.value = '';                           // 清空输入框
+  });
+&lt;/script&gt;</textarea>
+        <iframe data-preview></iframe>
+      </div>
+    </div>
+    <p class="try">输入几条看效果，再点某一条把它划掉。读懂注释 ①②③ 的对应关系，今天的目标就达成了。</p>
+  </section>
+
+  <!-- 5 路线图 -->
+  <section id="road">
+    <div class="sec-head">
+      <span class="chip x">05</span>
+      <h2>之后怎么继续（路线图）</h2>
+      <span class="time">~3 min</span>
+    </div>
+    <p class="lead">1 小时只能打通主干。下面是按性价比排好的下一步。</p>
+    <div class="road">
+      <div class="card">
+        <h3>1 · 夯实三件套</h3>
+        <ul>
+          <li>CSS Flexbox / Grid 布局（最高频）</li>
+          <li>响应式：媒体查询，适配手机</li>
+          <li>JS：数组方法、<code class="inl">fetch</code> 请求接口、<code class="inl">async/await</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>2 · 工程化</h3>
+        <ul>
+          <li>用 <b>VS Code</b> 写、<b>Git</b> 管理代码</li>
+          <li>包管理 <b>npm</b>，构建工具 <b>Vite</b></li>
+          <li>把页面部署上线：GitHub Pages / Vercel</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3 · 框架（按需）</h3>
+        <ul>
+          <li><b>React</b> 或 <b>Vue</b> —— 用「组件 + 状态」组织复杂 UI</li>
+          <li>核心思想正是今天那句：状态变 → 自动更新 DOM，只是框架帮你做了</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>4 · 趁手资源</h3>
+        <ul>
+          <li><a href="https://developer.mozilla.org/zh-CN/">MDN 中文文档</a>（查 API 的圣经）</li>
+          <li><a href="https://javascript.info/">JavaScript.info</a>（系统教程）</li>
+          <li>浏览器按 <b>F12</b> 打开开发者工具，<b>Elements 看 DOM，Console 试 JS</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>今天的自检清单</h3>
+      <ul class="check">
+        <li>能说清 HTML / CSS / JS 各负责什么</li>
+        <li>知道「DOM 是一棵树」「JS 通过改树实现交互」</li>
+        <li>能看懂「选中 → 监听事件 → 改 DOM」这三步</li>
+        <li>改过实验台里的代码，并看到结果实时变化</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    用浏览器打开本文件即可学习 · 所有实验台都在本地运行，随便改不会坏 · 想深入随时找我接着讲
+  </footer>
+</div>
+
+<script>
+// 把每个实验台的 textarea 内容实时渲染到右侧 iframe
+function decode(s){ const t=document.createElement('textarea'); t.innerHTML=s; return t.value; }
+document.querySelectorAll('.lab').forEach(function(lab){
+  const ta = lab.querySelector('[data-demo]');
+  const fr = lab.querySelector('[data-preview]');
+  const original = ta.value;
+  let timer;
+  function render(){ fr.srcdoc = decode(ta.value); }
+  ta.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(render,250); });
+  const btn = lab.querySelector('[data-reset]');
+  if(btn) btn.addEventListener('click', function(){ ta.value=original; render(); });
+  render();
+});
+</script>
+</body>
+</html>

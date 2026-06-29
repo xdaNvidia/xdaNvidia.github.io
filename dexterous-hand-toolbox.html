@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用 Agent 做科研 · 工具栈与方法论</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1d2129; --border:#2a2f3a;
+  --text:#e6e8ec; --muted:#9aa3b2; --accent:#6ea8fe; --accent2:#7ee3c1;
+  --warn:#ffce6e; --chip:#222733; --code:#11141a; --shadow:rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--border);
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 14px}
+.side h1{font-size:15px;margin:0 6px 4px;letter-spacing:.2px}
+.side .sub{font-size:12px;color:var(--muted);margin:0 6px 18px}
+.side a{display:block;color:var(--muted);padding:7px 10px;border-radius:8px;font-size:13.5px;margin:2px 0}
+.side a:hover{background:var(--panel2);color:var(--text);text-decoration:none}
+.side a.head{color:var(--text);font-weight:600;margin-top:14px}
+.side .num{display:inline-block;width:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+/* main */
+.main{flex:1;max-width:980px;margin:0 auto;padding:40px 46px 120px}
+.hero{border:1px solid var(--border);background:linear-gradient(160deg,#1a1f2b,#15181f);
+  border-radius:18px;padding:30px 32px;margin-bottom:34px}
+.hero h2{margin:0 0 8px;font-size:26px}
+.hero p{margin:6px 0;color:var(--muted)}
+.hero .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--chip);border:1px solid var(--border);color:var(--text);
+  font-size:12.5px;padding:4px 11px;border-radius:999px}
+section{margin:46px 0;scroll-margin-top:20px}
+h3{font-size:20px;border-left:4px solid var(--accent);padding-left:12px;margin:0 0 6px}
+.lead{color:var(--muted);margin:2px 0 18px}
+h4{font-size:15.5px;margin:24px 0 8px;color:var(--accent2)}
+p{margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 0 var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.side{display:none}.main{padding:26px 18px}}
+/* table */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--text);font-weight:600}
+td .pill{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--chip);border:1px solid var(--border);white-space:nowrap}
+.pill.free{color:var(--accent2)} .pill.mcp{color:var(--accent)} .pill.local{color:var(--warn)}
+/* code / prompt blocks */
+.prompt{position:relative;background:var(--code);border:1px solid var(--border);border-radius:12px;
+  margin:12px 0;overflow:hidden}
+.prompt .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;
+  background:var(--panel2);border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.prompt pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-word;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.8px;color:#d6dbe4;line-height:1.6}
+.copy{cursor:pointer;background:var(--accent);color:#0b0e14;border:none;border-radius:7px;
+  padding:4px 12px;font-size:12px;font-weight:600}
+.copy:hover{opacity:.88}
+.copy.done{background:var(--accent2)}
+ul{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+.callout{border-left:3px solid var(--warn);background:#211d12;border-radius:0 10px 10px 0;
+  padding:12px 16px;margin:14px 0;color:#f0e3c4;font-size:13.5px}
+.callout.tip{border-color:var(--accent2);background:#11201b;color:#cdeede}
+.step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+.step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:#0b0e14;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.step .b{flex:1}
+.kvs{font-size:12px;color:var(--muted)}
+code.inl{background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12.5px}
+.flow{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);
+  background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;
+  overflow-x:auto;white-space:pre;line-height:1.5;tab-size:2}
+/* layered architecture diagram */
+.arch{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:14px 0}
+.arch .row{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--border);background:var(--panel)}
+.arch .row:last-child{border-bottom:none}
+.arch .row.l1{border-left:4px solid var(--accent)}
+.arch .row.l2{border-left:4px solid var(--accent2)}
+.arch .row.l3{border-left:4px solid var(--warn)}
+.arch .row.l4{border-left:4px solid #c79bff}
+.arch .badge{flex:0 0 26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;color:#0b0e14}
+.arch .l1 .badge{background:var(--accent)} .arch .l2 .badge{background:var(--accent2)}
+.arch .l3 .badge{background:var(--warn)} .arch .l4 .badge{background:#c79bff}
+.arch .t{flex:0 0 150px;font-weight:600}
+.arch .t small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
+.arch .d{flex:1;color:var(--muted);font-size:13.5px;align-self:center}
+.arch .d code{background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12px}
+@media(max-width:820px){.arch .row{flex-wrap:wrap}.arch .t{flex-basis:auto}}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);padding-top:18px;margin-top:50px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+  <h1>🤖 Agent 科研工具箱</h1>
+  <p class="sub">灵巧手研究 · 操作学习 + 遥操作</p>
+  <a class="head" href="#arch"><span class="num">00</span>总体架构</a>
+  <a class="head" href="#stack"><span class="num">★</span>工具栈速查表</a>
+  <a class="head" href="#principles"><span class="num">◆</span>6 条方法论</a>
+  <a class="head" href="#stages">7 个阶段</a>
+  <a href="#s1"><span class="num">01</span>找论文</a>
+  <a href="#s2"><span class="num">02</span>读论文</a>
+  <a href="#s3"><span class="num">03</span>总结</a>
+  <a href="#s4"><span class="num">04</span>对比</a>
+  <a href="#s5"><span class="num">05</span>知识图谱</a>
+  <a href="#s6"><span class="num">06</span>复现项目</a>
+  <a href="#s7"><span class="num">07</span>学习心得</a>
+  <a class="head" href="#folder"><span class="num">▣</span>文件夹结构</a>
+  <a class="head" href="#setup"><span class="num">✓</span>落地清单</a>
+</nav>
+
+<main class="main">
+  <div class="hero">
+    <h2>用 Agent 做科研:一套可复用的工具栈与方法论</h2>
+    <p>把「找论文 → 读论文 → 总结 → 对比 → 知识图谱 → 复现 → 心得」整条链路,交给一个 <b>编排型 agent</b> + 一组 <b>外部工具(MCP 连接器)</b> + 一个 <b>本地知识库</b> 来跑。</p>
+    <p class="kvs">本页是给「灵巧手 / 操作学习 / 遥操作」方向定制的工具与流程模板。每个提示词都能直接复制粘贴到对话里用。</p>
+    <div class="tags">
+      <span class="tag">编排型 agent</span><span class="tag">MCP 连接器</span><span class="tag">本地知识库</span>
+      <span class="tag">定时追踪</span><span class="tag">子代理并行</span><span class="tag">沙箱复现</span><span class="tag">反幻觉验证</span>
+    </div>
+  </div>
+
+  <!-- 00 架构 -->
+  <section id="arch">
+    <h3>00 · 总体架构:四层结构</h3>
+    <p class="lead">先理解这套系统长什么样,再谈具体工具。任何一个研究方向都能套这个壳。</p>
+    <div class="arch">
+      <div class="row l1"><div class="badge">①</div><div class="t">编排层<small>Orchestrator · 主 agent</small></div><div class="d">拆任务 · 调工具 · 派子代理 · 串起整条研究链路</div></div>
+      <div class="row l2"><div class="badge">②</div><div class="t">工具层<small>MCP 连接器 + Cowork 能力</small></div><div class="d">alphaXiv / Elicit / Consensus · GitHub · Notion · 沙箱 Shell · 定时任务 · 子代理 · 文档技能(docx/xlsx/pdf)</div></div>
+      <div class="row l3"><div class="badge">③</div><div class="t">知识层<small>本地文件夹 + 知识图谱</small></div><div class="d"><code>papers/</code> <code>cards/</code> <code>compare/</code> <code>kg/</code> <code>repro/</code> <code>notes/</code> ·(用 Obsidian 当库)</div></div>
+      <div class="row l4"><div class="badge">④</div><div class="t">验证层<small>反幻觉 / 人在环</small></div><div class="d">核对引用 · 复核数字 · 对抗式 fact-check · 你的拍板</div></div>
+    </div>
+    <div class="callout tip">核心心法:<b>agent 是「编排 + 写作」,工具负责「取真实数据」,你负责「判断」。</b> 不给 agent 接外部工具时,它会凭记忆编造论文和数字——这在科研里是致命的。所以「接好工具 + 强制验证」比「换更强的模型」更重要。</div>
+  </section>
+
+  <!-- 工具栈速查 -->
+  <section id="stack">
+    <h3>★ 工具栈速查表</h3>
+    <p class="lead">按研究阶段挑工具。优先用 <span class="pill mcp">MCP</span> 连接器(agent 能直接调用、数据真实),搞不定的再用网页/本地软件。</p>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>MCP 连接器(可接入对话)</span>
+      <span><span class="dot" style="background:var(--accent2)"></span>免费/开源</span>
+      <span><span class="dot" style="background:var(--warn)"></span>本地软件/需自建</span>
+    </div>
+    <table>
+      <thead><tr><th>阶段</th><th>首选工具</th><th>备选 / 网页</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>找论文</b></td>
+          <td><span class="pill mcp">alphaXiv</span> <span class="pill mcp">Elicit</span> <span class="pill mcp">Consensus</span></td>
+          <td>arXiv · Semantic Scholar · Papers with Code · Connected Papers · HF Daily Papers · OpenReview</td>
+          <td>语义检索、全文搜索、追踪 SOTA 与代码</td>
+        </tr>
+        <tr>
+          <td><b>读论文</b></td>
+          <td><span class="pill mcp">alphaXiv</span>(全文问答) · <span class="pill">PDF 技能</span> · <span class="pill">子代理并行</span></td>
+          <td>SciSpace · explainpaper · 项目主页 + 作者讲解视频</td>
+          <td>结构化精读、抽公式/图表、并行读多篇</td>
+        </tr>
+        <tr>
+          <td><b>总结</b></td>
+          <td>主 agent + 卡片模板 → <span class="pill mcp">Notion</span>/<span class="pill mcp">Mem</span></td>
+          <td><span class="pill local">Obsidian</span> 本地 Markdown · docx 技能</td>
+          <td>每篇一张「论文卡片」,沉淀成库</td>
+        </tr>
+        <tr>
+          <td><b>对比</b></td>
+          <td><span class="pill">xlsx 技能</span>(对比矩阵) · 主 agent</td>
+          <td><span class="pill mcp">Notion</span> 数据库视图 · Markdown 表</td>
+          <td>多篇横向对比、聚类、找空白点</td>
+        </tr>
+        <tr>
+          <td><b>知识图谱</b></td>
+          <td><span class="pill local">Obsidian</span>(<code class="inl">[[双链]]</code>+Graph) · agent 抽实体关系</td>
+          <td>Logseq · Mermaid · Neo4j · GraphRAG/LightRAG</td>
+          <td>把卡片连成网,看清技术演化脉络</td>
+        </tr>
+        <tr>
+          <td><b>复现</b></td>
+          <td><span class="pill mcp">GitHub</span> · 沙箱 Shell(CPU 依赖) · 子代理读 repo</td>
+          <td><span class="pill local">本机 GPU + Isaac Lab/Gym</span> · Docker/conda · W&B</td>
+          <td>梳理环境、跑通最小验证、记录踩坑</td>
+        </tr>
+        <tr>
+          <td><b>心得</b></td>
+          <td>主 agent + memory · 周度<span class="pill">定时任务</span></td>
+          <td><span class="pill local">Obsidian</span>/<span class="pill mcp">Notion</span> · Anki 间隔复习</td>
+          <td>每周回顾、纠误解、定下一步</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">灵巧手专属:仿真复现(如 LEAP Hand / Isaac Gym 那一类)<b>需要本机 NVIDIA GPU</b>,对话内的 Linux 沙箱只能装 CPU 依赖、读代码、写脚本和生成命令清单——GPU 训练那一步在你本机跑。</div>
+  </section>
+
+  <!-- 方法论 -->
+  <section id="principles">
+    <h3>◆ 6 条方法论(比工具更重要)</h3>
+    <p class="lead">工具会变,这几条原则不变。它们决定了你的 agent 科研是「省时间」还是「制造一堆要返工的垃圾」。</p>
+    <div class="grid2">
+      <div class="card"><h4 style="margin-top:0">① 编排 > 单兵</h4>主 agent 负责拆解和串联;读多篇论文、调研多个 repo 时<b>派子代理并行</b>,每个子代理只读 1 篇/1 个项目并回传结构化卡片,主 agent 汇总。速度数倍,且上下文不互相污染。</div>
+      <div class="card"><h4 style="margin-top:0">② 验证是第一公民</h4>科研最怕幻觉。<b>凡引用必核对链接、凡数字必回原文</b>。重要结论让一个独立子代理做对抗式 fact-check。宁可 agent 说「查不到」,也不要它编一个看着合理的 arXiv 编号。</div>
+      <div class="card"><h4 style="margin-top:0">③ 结构化存储</h4>固定文件夹 + 命名规范 + 卡片模板。每篇论文产出格式一致的 Markdown 卡片,后续对比、建图、写综述才能自动化。<b>非结构化的笔记 = 无法复用。</b></div>
+      <div class="card"><h4 style="margin-top:0">④ 人在环检查点</h4>在「选哪些论文精读」「对比维度对不对」「复现方案可不可行」这几个关键节点停下来让你拍板。agent 跑得快,但方向得你定。</div>
+      <div class="card"><h4 style="margin-top:0">⑤ 迭代闭环</h4>找→读→记→比→建图→复现→心得,<b>每轮末尾产出「新问题清单」</b>,作为下一轮检索的输入。研究是螺旋,不是一次性流水线。</div>
+      <div class="card"><h4 style="margin-top:0">⑥ 自动化日常</h4>把「每天扫 arXiv 新论文、按我的关键词筛、给摘要」交给<b>定时任务</b>;把「我的论文库/复现进度」做成可刷新的<b>看板页面</b>。重复劳动交给机器。</div>
+    </div>
+  </section>
+
+  <section id="stages">
+    <h3>7 个阶段 · 工具 + 方法 + 可复制提示词</h3>
+    <p class="lead">每个阶段给三样东西:<b>用什么工具</b>、<b>怎么做</b>、<b>一段直接能用的提示词</b>(点右上角复制)。提示词里的方向已按「灵巧手 / 操作学习 / 遥操作」填好,换方向只改关键词即可。</p>
+  </section>
+
+  <!-- S1 -->
+  <section id="s1">
+    <h4>01 · 找论文 — 检索与追踪</h4>
+    <p><b>工具:</b> <span class="pill mcp">alphaXiv</span>(arXiv 全文语义检索)、<span class="pill mcp">Elicit</span>(问题驱动找证据+生成综述表)、<span class="pill mcp">Consensus</span>(看结论共识)、Papers with Code(带开源代码的 SOTA)、Connected Papers(看一篇的上下游)、定时任务(每日追新)。</p>
+    <p><b>方法:</b> 先用一句话研究问题让 Elicit/alphaXiv 拉一批,再用 Connected Papers 沿引用网络扩展;最后建一个<b>每日 arXiv 关键词追踪</b>的定时任务,新论文自动进库。检索结果一律要求带<b>可点链接 + 是否开源</b>,并标必读度。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 检索</span><button class="copy" onclick="cp(this)">复制</button></div><pre>你是我的科研检索助手。研究方向:灵巧手(dexterous hand)的操作学习(imitation / RL / diffusion policy)与遥操作 / 数据采集(teleoperation, data collection, hand retargeting)。
+
+请帮我检索 2023–2026 的代表性工作(含综述与里程碑):
+关键词:dexterous manipulation, multi-fingered hand, teleoperation, retargeting, imitation learning, diffusion policy, sim-to-real, mocap data collection。
+
+每篇输出:标题 | 作者 | 年份/会议 | arXiv或项目主页链接 | 是否开源(给 repo) | 一句话核心贡献 | 与我方向相关度(高/中/低)。
+要求:① 按主题分组(操作学习 / 遥操作 / 硬件 / 数据集&benchmark);② 去重;③ 标出 5 篇「必读」;④ 每个链接都要核对有效,查不到就标注「待核实」,绝不编造编号。
+输出为 Markdown 表格。</pre></div>
+    <div class="callout tip">把上面这段改成定时任务:「每天早上 8 点,用以上关键词扫 arXiv 最近 24h 新论文,筛出相关度高的,给我标题+一句话摘要+链接。」——这样你每天醒来就有一份定制 arXiv 日报。</div>
+  </section>
+
+  <!-- S2 -->
+  <section id="s2">
+    <h4>02 · 读论文 — 结构化精读</h4>
+    <p><b>工具:</b> <span class="pill mcp">alphaXiv</span> 的全文问答 / 取全文,<span class="pill">PDF 技能</span> 抽取文字表格图,<span class="pill">子代理</span>并行读多篇。读不动的硬核方法配作者的项目主页 + 讲解视频。</p>
+    <p><b>方法:</b> 用<b>固定模板</b>逼 agent 按统一结构输出,这样每篇都能直接进库、可对比。一次要读 5 篇就<b>开 5 个子代理</b>,各读一篇回传卡片。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 精读(单篇)</span><button class="copy" onclick="cp(this)">复制</button></div><pre>请精读这篇论文(附 PDF/链接),严格按以下结构输出,中文写、术语保留英文原词:
+1) 问题:解决什么、为什么难
+2) 核心思想(一句话)
+3) 方法:输入/输出、网络或算法、关键设计、损失/奖励函数
+4) 数据:来源、规模、采集方式、硬件(手型、自由度 DoF、传感模态:视觉/触觉/本体)
+5) 实验:任务、baseline、指标、主要结果(给具体数字)、消融结论
+6) 局限 & 未来工作
+7) 与 [我指定的相关论文] 的异同
+8) 对我研究的可迁移点(数据 / 方法 / 代码)
+9) 我应追问的 3 个问题
+保留关键公式与图表编号。凡引用文中数字必须标出处(第几节/图几)。</pre></div>
+    <div class="prompt"><div class="bar"><span>提示词 · 并行读多篇</span><button class="copy" onclick="cp(this)">复制</button></div><pre>我给你 5 篇论文链接。请为每一篇派一个子代理,各自用上面的「精读模板」独立精读并回传一张结构化卡片;你负责汇总成一个清单,并指出这 5 篇里两两之间最值得对比的一组。不要把 5 篇混在一个上下文里读。</pre></div>
+  </section>
+
+  <!-- S3 -->
+  <section id="s3">
+    <h4>03 · 总结 — 论文卡片库</h4>
+    <p><b>工具:</b> 主 agent 生成卡片 → 存进 <span class="pill mcp">Notion</span> 数据库 / <span class="pill mcp">Mem</span> / 本地 <span class="pill local">Obsidian</span>。要正式综述报告时用 <span class="pill">docx 技能</span>。</p>
+    <p><b>方法:</b> 把精读浓缩成<b>定长卡片</b>(带统一字段),一篇一张,文件名规范化。卡片是后面「对比 / 建图 / 写综述」的原子单位。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 论文卡片</span><button class="copy" onclick="cp(this)">复制</button></div><pre>把上面的精读浓缩成一张「论文卡片」,字段固定如下,输出为可粘贴的 Markdown:
+
+# {一作年份_短标题}
+- TL;DR(≤2 句)
+- 标签:#范式(RL/IL/diffusion/混合) #模态(视觉/触觉/本体) #手型 #遥操作? #sim2real?
+- 数据 & 硬件:来源 / 规模 / 手型+DoF
+- SOTA 对比:一句话(比谁好多少)
+- 开源:repo 链接 / 复现难度 ★1–5
+- 可复用点:对我课题能直接拿来用的 1–2 条
+- 待解问题:1–2 条
+- BibTeX:{完整引用}
+
+文件命名建议:`cards/{年份}_{一作}_{关键词}.md`</pre></div>
+  </section>
+
+  <!-- S4 -->
+  <section id="s4">
+    <h4>04 · 对比 — 横向矩阵</h4>
+    <p><b>工具:</b> <span class="pill">xlsx 技能</span> 生成对比矩阵(适合多篇、可排序筛选)、主 agent 做聚类与趋势分析、<span class="pill mcp">Notion</span> 数据库视图。</p>
+    <p><b>方法:</b> 行=论文、列=维度。维度要<b>能区分技术路线</b>(范式/模态/数据来源/是否 sim2real…)。对比的价值不在表格,在于最后那段「<b>聚类 + 趋势 + 空白点</b>」——那才是选题灵感。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 对比矩阵</span><button class="copy" onclick="cp(this)">复制</button></div><pre>用我 cards/ 里的这 N 张论文卡片做横向对比,生成对比矩阵(行=论文,列=维度):
+维度:任务类型 | 手型/DoF | 感知模态(视觉/触觉/本体) | 学习范式(RL/IL/diffusion/混合) | 数据来源(遥操作/仿真/人手视频) | 数据规模 | 是否 sim2real | 是否开源 | 主要指标&结果 | 最大亮点 | 最大局限。
+
+输出:① 一个 .xlsx 对比表(可筛选);② 文字分析:技术路线聚类(把这些方法分成几派)、近两年趋势观察、当前明显的空白点/机会(给 2–3 个潜在选题方向)。
+结果数字必须来自卡片,不确定就留空并标注。</pre></div>
+  </section>
+
+  <!-- S5 -->
+  <section id="s5">
+    <h4>05 · 知识图谱提取</h4>
+    <p><b>工具:</b> <span class="pill local">Obsidian</span>(用 <code class="inl">[[双链]]</code> 天然成图,Graph View 可视化)是性价比最高的;要可查询的图谱用 Neo4j 或 <code class="inl">GraphRAG / LightRAG</code>;快速可视化用 Mermaid(本页下方就有示例)。agent 负责<b>抽实体 + 抽关系 + 做归一化</b>。</p>
+    <p><b>方法:</b> 定义好<b>实体类型</b>(Method/Task/Hand/Dataset/Modality/Paper)和<b>关系类型</b>(proposes/uses/improves/evaluated-on/builds-on/compared-with),让 agent 从卡片库批量抽取,关键是<b>别名归一</b>(LEAP Hand=LEAP=leap-hand 算一个节点)。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 抽知识图谱</span><button class="copy" onclick="cp(this)">复制</button></div><pre>从我的 cards/ 论文卡片库抽取知识图谱。
+实体类型:Method、Task、Hand(硬件)、Dataset、Modality、Institution、Paper。
+关系类型:proposes、uses、improves、evaluated-on、collected-with、builds-on、compared-with。
+
+输出:
+1) 节点列表:id | 类型 | 规范名(做别名合并,如 LEAP/LEAP Hand/leap-hand → 一个节点)
+2) 边列表:source | relation | target | 出处(哪张卡片)
+3) 一段可直接渲染的 Mermaid graph 代码
+4) 度数最高的 3 个枢纽节点 + 解读(它们为什么是这个领域的中心)
+5) 适合导入 Obsidian 的双链写法建议</pre></div>
+    <div class="card">
+      <h4 style="margin-top:0">示意 · 灵巧手领域概念图(Mermaid 风格)</h4>
+      <p class="kvs">下面是 agent 抽完后你能得到的那种结构(此处为手绘示意,非真实文献关系):</p>
+      <svg viewBox="0 0 880 300" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:var(--code);border-radius:10px;border:1px solid var(--border)">
+        <defs>
+          <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#6ea8fe"/></marker>
+        </defs>
+        <g font-family="-apple-system,sans-serif" font-size="12.5" fill="#e6e8ec">
+        <!-- edges -->
+        <g stroke="#3a4252" stroke-width="1.6" marker-end="url(#ar)" fill="none">
+          <line x1="170" y1="60" x2="290" y2="60"/>
+          <line x1="170" y1="60" x2="285" y2="150"/>
+          <line x1="430" y1="60" x2="560" y2="60"/>
+          <line x1="430" y1="150" x2="560" y2="150"/>
+          <line x1="285" y1="150" x2="290" y2="60"/>
+          <line x1="170" y1="240" x2="285" y2="160"/>
+          <line x1="430" y1="60" x2="560" y2="240"/>
+        </g>
+        <!-- nodes -->
+        <g>
+          <rect x="40" y="42" width="130" height="36" rx="9" fill="#1d2a3f" stroke="#6ea8fe"/><text x="105" y="65" text-anchor="middle">遥操作系统</text>
+          <rect x="40" y="222" width="130" height="36" rx="9" fill="#1d2a3f" stroke="#6ea8fe"/><text x="105" y="245" text-anchor="middle">动捕/数据手套</text>
+          <rect x="290" y="42" width="140" height="36" rx="9" fill="#21302a" stroke="#7ee3c1"/><text x="360" y="65" text-anchor="middle">示教数据集</text>
+          <rect x="285" y="132" width="140" height="36" rx="9" fill="#2e2a18" stroke="#ffce6e"/><text x="355" y="155" text-anchor="middle">Hand Retargeting</text>
+          <rect x="560" y="42" width="150" height="36" rx="9" fill="#21302a" stroke="#7ee3c1"/><text x="635" y="65" text-anchor="middle">Diffusion / IL 策略</text>
+          <rect x="560" y="132" width="150" height="36" rx="9" fill="#21302a" stroke="#7ee3c1"/><text x="635" y="155" text-anchor="middle">RL + sim2real</text>
+          <rect x="560" y="222" width="150" height="36" rx="9" fill="#2b1f2e" stroke="#c79bff"/><text x="635" y="245" text-anchor="middle">灵巧操作任务</text>
+        </g>
+        <g font-size="10.5" fill="#9aa3b2">
+          <text x="205" y="48">collected-with</text>
+          <text x="455" y="48">trains</text>
+          <text x="455" y="138">trains</text>
+          <text x="600" y="200">evaluated-on</text>
+        </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- S6 -->
+  <section id="s6">
+    <h4>06 · 复现开源项目</h4>
+    <p><b>工具:</b> <span class="pill mcp">GitHub</span>(读 repo / issue)、Papers with Code(找官方实现)、对话内 <b>Linux 沙箱 Shell</b>(装 CPU 依赖、读代码、写脚本、跑小验证)、<span class="pill local">本机 GPU + Isaac Lab/Isaac Gym</span>(灵巧手仿真训练)、Docker/conda 隔离环境、W&B 记录实验。</p>
+    <p><b>方法:</b> 让 agent 先<b>读 README + 论文把环境和坑梳理成清单</b>,再分「沙箱能跑的」和「需本机 GPU 的」两类给命令。先跑通官方 pretrained policy / demo 这个<b>最小验证</b>,再改一个小实验验证你真的理解了。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 复现项目</span><button class="copy" onclick="cp(this)">复制</button></div><pre>帮我复现这个开源项目:[repo 链接]。请:
+1) 读 README + 对应论文,梳理:任务、依赖(CUDA / PyTorch / Isaac Gym 或 Isaac Lab 版本)、硬件要求(是否必须 GPU)、数据 & 预训练权重的获取方式。
+2) 给「从零到跑通」的步骤清单:建环境 → 安装 → 拿数据 → 训练/推理 → 评测。
+3) 标出常见坑 + 对应解决办法(版本冲突、CUDA、URDF/资产路径等)。
+4) 列一个「最小验证」:能最快确认装好了的命令(如跑官方 pretrained 的 in-hand 重定向 demo)。
+5) 设计一个我能改的小实验(改超参 / 换手型 / 换任务)来验证我理解了。
+
+执行约束:沙箱里能装的纯 CPU 依赖先帮我装好并打印版本;需要 GPU / Isaac Gym 的步骤,给出我在本机逐条执行的命令清单,不要假装已经跑过。</pre></div>
+    <div class="callout">复现日志也要结构化:每个项目一个 <code class="inl">repro/{项目名}.md</code>,记录环境版本、踩坑、改动、结果。下次换机器或写论文方法对比时,这就是一手素材。</div>
+  </section>
+
+  <!-- S7 -->
+  <section id="s7">
+    <h4>07 · 学习心得</h4>
+    <p><b>工具:</b> <span class="pill local">Obsidian</span>/<span class="pill mcp">Notion</span> 存心得、agent <b>memory</b> 记住你的研究上下文、<b>周度定时任务</b>自动生成回顾、Anki 做间隔复习。</p>
+    <p><b>方法:</b> 每周让 agent 基于这周的卡片 + 复现日志,逼你<b>用自己的话复述 + 纠误解 + 定下一步</b>。心得不是流水账,重点是「<b>这些方法之间的联系</b>」和「<b>对我课题的具体动作</b>」。</p>
+    <div class="prompt"><div class="bar"><span>提示词 · 周度心得</span><button class="copy" onclick="cp(this)">复制</button></div><pre>基于我这周的 cards/ 卡片和 repro/ 复现日志,帮我写一篇学习心得:
+1) 我学到的 3 个核心概念 —— 每个用「我自己能讲明白的话」+ 一个类比来表述
+2) 纠正了我哪些误解(对比我之前的理解)
+3) 这些方法之间的联系 —— 给一张概念图(Mermaid)
+4) 对我课题的 2 个具体下一步(可执行,不要空话)
+5) 我还不懂、下周要补的知识点清单
+
+诚实、具体。哪里我理解还不到位就直接点出来,别替我打圆场。</pre></div>
+    <div class="callout tip">把它设成定时任务:「每周五 17:00,基于本周 cards/ 和 repro/ 生成学习心得草稿,存到 notes/。」周末翻一翻、补几句,一年下来就是一本研究日志。</div>
+  </section>
+
+  <!-- 文件夹 -->
+  <section id="folder">
+    <h3>▣ 推荐文件夹结构</h3>
+    <p class="lead">所有 agent 的产出都落到统一目录,用 Obsidian 打开整个文件夹当知识库 + 自动出 Graph。命名规范让后续自动化成为可能。</p>
+    <div class="flow">
+dexterous-research/
+├── papers/                 # 原始 PDF
+│   └── 2024_DexCap.pdf
+├── cards/                  # 论文卡片(每篇一张,精读浓缩)
+│   └── 2024_Wang_DexCap.md
+├── compare/                # 对比矩阵
+│   └── teleop_systems.xlsx
+├── kg/                     # 知识图谱(节点/边/Mermaid)
+│   └── graph.md
+├── repro/                  # 复现日志(每个项目一个)
+│   └── LEAP_Hand_Sim.md
+├── notes/                  # 学习心得(按周)
+│   └── 2026-W25.md
+├── daily/                  # 每日 arXiv 追踪产出(定时任务写入)
+└── index.html              # 本知识库页 / 看板入口
+    </div>
+    <div class="callout tip">把 <code class="inl">cards/</code> 和 <code class="inl">notes/</code> 用 Obsidian 打开,卡片里用 <code class="inl">[[2024_Wang_DexCap]]</code> 互相引用,Graph View 就是你的活知识图谱——不用额外建图工具。</div>
+  </section>
+
+  <!-- 落地清单 -->
+  <section id="setup">
+    <h3>✓ 落地清单(按这个顺序搭)</h3>
+    <div class="step"><div class="n">1</div><div class="b"><b>接论文连接器。</b> 在设置里连接 <b>alphaXiv</b>(arXiv 全文检索+读)、<b>Elicit</b> 或 <b>Consensus</b>(问题驱动找证据)。这是整套系统取真实数据的入口。<span class="kvs"> ——我可以现在帮你把这几个连接器的安装入口调出来。</span></div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>选知识库落点。</b> 本地党用 <b>Obsidian</b>(免费、双链成图);云端协作用 <b>Notion</b> 连接器。建好上面的文件夹结构。</div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>存好这 7 段提示词。</b> 把本页 7 个提示词存成你的常用模板(或做成自定义命令),每个阶段直接调。</div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>设每日 arXiv 追踪定时任务。</b> 用「找论文」那段关键词,每天早上自动出一份相关新论文摘要。</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>接 GitHub + 验证沙箱。</b> 复现阶段用;先在沙箱跑通 CPU 部分,GPU 仿真在本机(Isaac Lab/Gym)。</div></div>
+    <div class="step"><div class="n">6</div><div class="b"><b>设周度心得定时任务 + 开启 memory。</b> 让系统记住你的课题方向,每周自动产出回顾草稿。</div></div>
+    <div class="callout">闭环跑起来后,你每天的动作就剩三件:<b>看 arXiv 日报选论文 → 让 agent 精读+建卡 → 在关键节点拍板</b>。其余的检索、对比、建图、复现脚手架、周报,都自动化掉。</div>
+  </section>
+
+  <footer>
+    工具/连接器随市场更新,接入前以你设置里实际可用的为准。提示词里所有「相关度、数字、链接」都应经 agent 核对,科研引用务必回原文验证。<br>
+    本页为「灵巧手 · 操作学习 + 遥操作」定制的 agent 科研工作流模板 · 可离线打开 · 自由修改。
+  </footer>
+</main>
+</div>
+
+<script>
+function cp(btn){
+  const pre = btn.closest('.prompt').querySelector('pre');
+  const txt = pre.innerText;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const o = btn.textContent; btn.textContent='已复制 ✓'; btn.classList.add('done');
+    setTimeout(()=>{btn.textContent=o; btn.classList.remove('done');},1500);
+  }).catch(()=>{
+    // fallback
+    const r=document.createRange(); r.selectNode(pre);
+    const s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    try{document.execCommand('copy');btn.textContent='已复制 ✓';}catch(e){btn.textContent='手动复制';}
+    setTimeout(()=>{btn.textContent='复制';},1500);
+  });
+}
+// active nav highlight
+const links=[...document.querySelectorAll('.side a')];
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    links.forEach(l=>l.style.background='');
+    const a=map.get(e.target.id); if(a)a.style.background='var(--panel2)';
+  }});
+},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
